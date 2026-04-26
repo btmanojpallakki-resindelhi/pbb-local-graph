@@ -58,14 +58,43 @@ curl -X POST http://localhost:3000/api/nodes \
 ## Run MCP server
 
 ```bash
+cd /Users/Shared/pbb-local-graph
 npm run mcp:dev
 ```
 
 This starts a stdio MCP server for local client integration.
 
-## Claude CLI MCP config (example)
+## Connect Claude CLI to this MCP (copy-paste)
 
-Add this in your Claude MCP config:
+### Fast one-command setup (recommended)
+
+```bash
+claude mcp add pbb-local-graph -- npm --prefix /Users/Shared/pbb-local-graph run mcp:dev
+```
+
+Then restart Claude CLI and verify:
+
+```bash
+claude mcp list
+```
+
+### 1) Install dependencies
+
+```bash
+cd /Users/Shared/pbb-local-graph
+npm install
+```
+
+Optional (for web UI in parallel):
+
+```bash
+cd /Users/Shared/pbb-local-graph
+npm run dev
+```
+
+### 2) Add MCP server entry in Claude config (manual alternative)
+
+Add this JSON block under `mcpServers` in your Claude MCP config file:
 
 ```json
 {
@@ -79,10 +108,27 @@ Add this in your Claude MCP config:
 }
 ```
 
-After reload, Claude can call `create_node`, `search_nodes`, `get_node`, and `update_node`.
+### 3) Restart Claude CLI
+
+Fully close and reopen Claude CLI so it reloads MCP config.
+
+### 4) Verify from Claude CLI chat
+
+Ask Claude:
+
+- "List available tools from pbb-local-graph"
+- "Create a node titled `MCP smoke test` with content `semantic path test`"
+- "Search nodes for `semantic path` using semantic mode"
+
+If config is correct, Claude can call:
+
+- `create_node`
+- `search_nodes`
+- `get_node`
+- `update_node`
 
 For `search_nodes`, pass `mode`:
-- `semantic` (default): local FTS + weighted ranking
+- `semantic` (default): hybrid ranking (xAI vectors when key exists, local fallback otherwise)
 - `keyword`: direct LIKE matching
 
 ## API keys and safety

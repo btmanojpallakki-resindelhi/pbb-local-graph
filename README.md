@@ -11,7 +11,7 @@ Use case: while working in Claude CLI, save review guidance as nodes and search/
 - Node API routes
 - Local semantic-like search (FTS + ranking, no OpenAI key required)
 - Settings panel to save/remove `XAI_API_KEY` in `.env.local`
-- True semantic vector search in `mode=semantic` when xAI key + embedding model are configured
+- True semantic vector search in `mode=semantic` when OpenAI/xAI-compatible key + embedding model are configured
 - MCP server with 4 tools:
   - `create_node`
   - `search_nodes`
@@ -128,14 +128,15 @@ If config is correct, Claude can call:
 - `update_node`
 
 For `search_nodes`, pass `mode`:
-- `semantic` (default): hybrid ranking (xAI vectors when key exists, local fallback otherwise)
+- `semantic` (default): hybrid ranking (OpenAI/xAI-compatible vectors when key exists, local fallback otherwise)
 - `keyword`: direct LIKE matching
 
 ## API keys and safety
 
 - Current semantic mode is local and does not require an API key.
 - You can save/remove `XAI_API_KEY` directly from the app Settings panel.
-- For true vector semantic search, set `XAI_EMBEDDING_MODEL` (and optionally `XAI_BASE_URL`).
+- For true vector semantic search, set either `OPENAI_API_KEY` or `XAI_API_KEY`.
+- Optional overrides: `XAI_EMBEDDING_MODEL`, `XAI_BASE_URL`.
 - Never commit real keys.
 
 ## Next phase (optional)

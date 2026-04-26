@@ -65,6 +65,7 @@ export default function Home() {
   const [draft, setDraft] = useState<NodePayload>(EMPTY_PAYLOAD);
   const [editorMode, setEditorMode] = useState<"empty" | "create" | "edit">("empty");
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -264,6 +265,33 @@ export default function Home() {
       await fetchNodes(search, nextMode);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleDeleteNode() {
+    if (!selectedId) return;
+    const confirmed = window.confirm("Delete this node permanently?");
+    if (!confirmed) return;
+
+    setDeleting(true);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/nodes/${selectedId}`, {
+        method: "DELETE",
+      });
+      const payload = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        throw new Error(payload.error || "Delete failed.");
+      }
+      await fetchNodes(search, searchMode);
+      setSelectedId(null);
+      setEditorMode("empty");
+      setDraft(EMPTY_PAYLOAD);
+      setMessage("Node deleted.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Delete failed.");
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -855,11 +883,21 @@ export default function Home() {
               <div className="flex items-center gap-3">
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || deleting}
                   className="rounded-md bg-[var(--rah-accent-green)] px-4 py-2 text-sm font-semibold text-black disabled:opacity-60"
                 >
                   {saving ? "Saving..." : editorMode === "create" ? "Create node" : "Update node"}
                 </button>
+                {editorMode === "edit" ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteNode()}
+                    disabled={saving || deleting}
+                    className="rounded-md border border-red-500/60 px-4 py-2 text-sm font-semibold text-red-300 disabled:opacity-60"
+                  >
+                    {deleting ? "Deleting..." : "Delete node"}
+                  </button>
+                ) : null}
                 {selectedNode ? (
                   <span className="text-xs text-[var(--rah-text-muted)]">
                     Created {prettyDate(selectedNode.createdAt)} | Updated {prettyDate(selectedNode.updatedAt)}

@@ -514,3 +514,17 @@ export async function updateNode(id: number, input: UpdateNodeInput) {
   await embedNodeIfConfigured(updated);
   return updated;
 }
+
+export function deleteNode(id: number) {
+  const db = getDb();
+  const existing = getNodeById(id);
+  if (!existing) return false;
+
+  const tx = db.transaction((nodeId: number) => {
+    db.prepare(`DELETE FROM node_embeddings WHERE node_id = ?`).run(nodeId);
+    db.prepare(`DELETE FROM nodes WHERE id = ?`).run(nodeId);
+  });
+
+  tx(id);
+  return true;
+}

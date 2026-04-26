@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
-import { getNodeById, updateNode } from "@/lib/nodeRepository";
+import { deleteNode, getNodeById, updateNode } from "@/lib/nodeRepository";
 
 export const runtime = "nodejs";
 
@@ -59,4 +59,19 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ id:
     }
     return NextResponse.json({ error: "Failed to update node" }, { status: 500 });
   }
+}
+
+export async function DELETE(_: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
+  const nodeId = parseNodeId(id);
+  if (!nodeId) {
+    return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+  }
+
+  const deleted = deleteNode(nodeId);
+  if (!deleted) {
+    return NextResponse.json({ error: "Node not found" }, { status: 404 });
+  }
+
+  return NextResponse.json({ data: { id: nodeId, deleted: true } });
 }

@@ -12,11 +12,12 @@ Use case: while working in Claude CLI, save review guidance as nodes and search/
 - Local semantic-like search (FTS + ranking, no OpenAI key required)
 - Settings panel to save/remove `XAI_API_KEY` in `.env.local`
 - True semantic vector search in `mode=semantic` when OpenAI/xAI-compatible key + embedding model are configured
-- MCP server with 4 tools:
+- MCP server with 5 tools:
   - `create_node`
   - `search_nodes`
   - `get_node`
   - `update_node`
+  - `delete_node`
 
 ## Quick start
 
@@ -40,6 +41,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - `POST /api/nodes` -> create node
 - `GET /api/nodes/:id` -> fetch one node
 - `PUT /api/nodes/:id` -> update one node
+- `DELETE /api/nodes/:id` -> delete one node
 
 ### Create example
 
@@ -126,6 +128,7 @@ If config is correct, Claude can call:
 - `search_nodes`
 - `get_node`
 - `update_node`
+- `delete_node`
 
 For `search_nodes`, pass `mode`:
 - `semantic` (default): hybrid ranking (OpenAI/xAI-compatible vectors when key exists, local fallback otherwise)

@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
-import { createNode, getNodeById, listNodes, updateNode } from "../lib/nodeRepository";
+import { createNode, deleteNode, getNodeById, listNodes, updateNode } from "../lib/nodeRepository";
 
 const server = new McpServer({
   name: "pbb-local-graph",
@@ -102,6 +102,30 @@ server.registerTool(
     return {
       content: [{ type: "text", text: `Updated node #${node.id}: ${node.title}` }],
       structuredContent: { node },
+    };
+  }
+);
+
+server.registerTool(
+  "delete_node",
+  {
+    title: "Delete node",
+    description: "Delete an existing node by id.",
+    inputSchema: {
+      id: z.number().int().positive(),
+    },
+  },
+  async ({ id }) => {
+    const deleted = deleteNode(id);
+    if (!deleted) {
+      return {
+        content: [{ type: "text", text: `Node ${id} not found.` }],
+        structuredContent: { deleted: false, id },
+      };
+    }
+    return {
+      content: [{ type: "text", text: `Deleted node #${id}.` }],
+      structuredContent: { deleted: true, id },
     };
   }
 );

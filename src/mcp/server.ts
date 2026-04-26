@@ -23,7 +23,7 @@ server.registerTool(
     },
   },
   async ({ title, content, project, tags, source }) => {
-    const node = createNode({ title, content, project, tags, source });
+    const node = await createNode({ title, content, project, tags, source });
     return {
       content: [{ type: "text", text: `Created node #${node?.id}: ${node?.title}` }],
       structuredContent: { node },
@@ -35,17 +35,18 @@ server.registerTool(
   "search_nodes",
   {
     title: "Search nodes",
-    description: "Search nodes by title, content, project, or tags.",
+    description: "Search nodes by title/content/tags using keyword or semantic-like ranking.",
     inputSchema: {
       query: z.string().default(""),
       limit: z.number().int().min(1).max(100).default(20),
+      mode: z.enum(["keyword", "semantic"]).default("semantic"),
     },
   },
-  async ({ query, limit }) => {
-    const results = listNodes(query).slice(0, limit);
+  async ({ query, limit, mode }) => {
+    const results = (await listNodes(query, mode)).slice(0, limit);
     return {
       content: [{ type: "text", text: `Found ${results.length} node(s).` }],
-      structuredContent: { results },
+      structuredContent: { mode, results },
     };
   }
 );
@@ -90,7 +91,7 @@ server.registerTool(
     },
   },
   async ({ id, ...updates }) => {
-    const node = updateNode(id, updates);
+    const node = await updateNode(id, updates);
     if (!node) {
       return {
         content: [{ type: "text", text: `Node ${id} not found.` }],

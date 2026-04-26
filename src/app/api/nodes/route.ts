@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
-import { createNode, listNodes } from "@/lib/nodeRepository";
+import { createNode, listNodes, SearchMode } from "@/lib/nodeRepository";
 
 export const runtime = "nodejs";
 
@@ -15,7 +15,9 @@ const createNodeSchema = z.object({
 
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q") ?? undefined;
-  const nodes = listNodes(query);
+  const modeParam = request.nextUrl.searchParams.get("mode");
+  const mode: SearchMode = modeParam === "semantic" ? "semantic" : "keyword";
+  const nodes = await listNodes(query, mode);
   return NextResponse.json({ data: nodes });
 }
 
@@ -23,7 +25,7 @@ export async function POST(request: NextRequest) {
   try {
     const payload = await request.json();
     const parsed = createNodeSchema.parse(payload);
-    const node = createNode(parsed);
+    const node = await createNode(parsed);
     return NextResponse.json({ data: node }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {

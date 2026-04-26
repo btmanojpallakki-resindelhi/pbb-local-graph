@@ -7,6 +7,8 @@ export interface NodeRecord {
   source: string | null;
   createdAt: string;
   updatedAt: string;
+  searchScore?: number;
+  searchSnippet?: string;
 }
 
 export interface CreateNodeInput {

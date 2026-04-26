@@ -1,26 +1,66 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --rah-bg-base: #0a0a0a;
+  --rah-bg-surface: #111111;
+  --rah-bg-subtle: #151515;
+  --rah-bg-active: #1a1a1a;
+  --rah-border: #242424;
+  --rah-border-strong: #303030;
+  --rah-text-base: #e5e5e5;
+  --rah-text-secondary: #bdbdbd;
+  --rah-text-muted: #8a8a8a;
+  --rah-accent-green: #22c55e;
+  --rah-accent-green-soft: rgba(34, 197, 94, 0.14);
+  --rah-shadow-floating: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --rah-bg-base: #f7f7f7;
+  --rah-bg-surface: #ffffff;
+  --rah-bg-subtle: #f2f2f2;
+  --rah-bg-active: #ebebeb;
+  --rah-border: #dfdfdf;
+  --rah-border-strong: #cfcfcf;
+  --rah-text-base: #111111;
+  --rah-text-secondary: #333333;
+  --rah-text-muted: #6b7280;
+  --rah-accent-green: #16a34a;
+  --rah-accent-green-soft: rgba(22, 163, 74, 0.12);
+  --rah-shadow-floating: 0 8px 22px rgba(0, 0, 0, 0.12);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--rah-bg-base);
+  --color-foreground: var(--rah-text-base);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background: var(--rah-bg-base);
+  color: var(--rah-text-base);
+  font-family: var(--font-geist-sans), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--rah-border-strong);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--rah-text-muted);
 }

@@ -47,7 +47,7 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ id:
       return NextResponse.json({ error: "No fields to update" }, { status: 400 });
     }
 
-    const node = updateNode(nodeId, parsed);
+    const node = await updateNode(nodeId, parsed);
     if (!node) {
       return NextResponse.json({ error: "Node not found" }, { status: 404 });
     }
